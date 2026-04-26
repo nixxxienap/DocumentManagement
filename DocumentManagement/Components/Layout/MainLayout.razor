@@ -1,0 +1,17 @@
+﻿@inherits LayoutComponentBase
+
+<MudThemeProvider>
+    <MudLayout>
+        <MudAppBar Elevation="0">
+            <MudText Typo="Typo.h6" Class="ml-4">Document Management</MudText>
+            <MudSpacer />
+            <MudIconButton Icon="@Icons.Material.Filled.AccountCircle" Color="Color.Inherit" Edge="Edge.End" />
+        </MudAppBar>
+        <MudDrawer Open="true" Elevation="1">
+            <NavMenu />
+        </MudDrawer>
+        <MudMainContent Class="pa-6">
+            @Body
+        </MudMainContent>
+    </MudLayout>
+</MudThemeProvider>

@@ -1,0 +1,67 @@
+﻿@page "/categories/create"
+@inject ICategoryService CategoryService
+@inject NavigationManager Navigation
+
+<MudPaper Class="pa-4" Elevation="2" MaxWidth="800">
+    <MudText Typo="Typo.h4" Class="mb-4">Create Category</MudText>
+    
+    <EditForm Model="category" OnValidSubmit="HandleValidSubmit">
+        <MudForm>
+        
+        <MudTextField T="string" Label="Name" @bind-Value="category.Name" Variant="Variant.Outlined" 
+                      For="(() => category.Name)" Immediate="true" Class="mb-3" />
+        
+        <MudTextField T="string" Label="Description" @bind-Value="category.Description" Variant="Variant.Outlined" 
+                      multiline="true" Rows="3" Class="mb-3" />
+        
+        <MudTextField T="string" Label="Icon" @bind-Value="category.Icon" Variant="Variant.Outlined" 
+                      Placeholder="e.g., Folder" Class="mb-3" />
+        
+        <MudTextField T="string" Label="Color" @bind-Value="category.Color" Variant="Variant.Outlined" 
+                      Placeholder="e.g., #1976D2" Class="mb-3" />
+        
+        <MudSelect T="int?" Label="Parent Category" @bind-Value="category.ParentCategoryId" Variant="Variant.Outlined" 
+                   Class="mb-3">
+            <MudSelectItem T="int?" Value="null">None</MudSelectItem>
+            @if (categories != null)
+            {
+                @foreach (var cat in categories)
+                {
+                    <MudSelectItem T="int?" Value="cat.Id">@cat.Name</MudSelectItem>
+                }
+            }
+        </MudSelect>
+        
+        <MudButton type="submit" Variant="Variant.Filled" Color="Color.Primary" Class="mt-4">
+            Create Category
+        </MudButton>
+        
+        <MudButton Href="/categories" Variant="Variant.Text" Color="Color.Secondary" Class="mt-4 ml-2">
+            Cancel
+        </MudButton>
+        </MudForm>
+    </EditForm>
+</MudPaper>
+
+@code {
+    private Category category = new();
+    private List<Category>? categories;
+    
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            await CategoryService.CreateCategoryAsync(category);
+            Navigation.NavigateTo("/categories");
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+    
+    protected override async Task OnInitializedAsync()
+    {
+        categories = (await CategoryService.GetAllCategoriesAsync()).ToList();
+    }
+}

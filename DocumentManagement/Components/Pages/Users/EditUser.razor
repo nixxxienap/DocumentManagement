@@ -1,0 +1,59 @@
+﻿@page "/users/edit/{id:int}"
+@inject IUserService UserService
+@inject NavigationManager Navigation
+
+<MudPaper Class="pa-4" Elevation="2" MaxWidth="800">
+    <MudText Typo="Typo.h4" Class="mb-4">Edit User</MudText>
+    
+    <EditForm Model="user" OnValidSubmit="HandleValidSubmit">
+        <MudForm>
+        
+        <MudTextField T="string" Label="Username" @bind-Value="user.Username" Variant="Variant.Outlined" 
+                      For="(() => user.Username)" Immediate="true" Class="mb-3" />
+        
+        <MudTextField T="string" Label="Email" @bind-Value="user.Email" Variant="Variant.Outlined" 
+                      For="(() => user.Email)" Immediate="true" Class="mb-3" />
+        
+        <MudTextField T="string" Label="First Name" @bind-Value="user.FirstName" Variant="Variant.Outlined" 
+                      Class="mb-3" />
+        
+        <MudTextField T="string" Label="Last Name" @bind-Value="user.LastName" Variant="Variant.Outlined" 
+                      Class="mb-3" />
+        
+        <MudSwitch T="bool" Label="Active" @bind-Checked="user.IsActive" Color="Color.Primary" Class="mb-3" />
+        
+        <MudButton type="submit" Variant="Variant.Filled" Color="Color.Primary" Class="mt-4">
+            Update User
+        </MudButton>
+        
+        <MudButton Href="/users" Variant="Variant.Text" Color="Color.Secondary" Class="mt-4 ml-2">
+            Cancel
+        </MudButton>
+        </MudForm>
+    </EditForm>
+</MudPaper>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    
+    private User user = new();
+    
+    protected override async Task OnInitializedAsync()
+    {
+        user = await UserService.GetUserByIdAsync(Id) ?? new User();
+    }
+    
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            await UserService.UpdateUserAsync(user);
+            Navigation.NavigateTo("/users");
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+}

@@ -1,0 +1,30 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using System.ComponentModel.DataAnnotations
+
+@code {
+    [CascadingParameter]
+    private EditContext? EditContext { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (EditContext != null)
+        {
+            var messages = new ValidationMessageStore(EditContext);
+            EditContext.OnValidationRequested += (s, e) =>
+            {
+                messages.Clear();
+                var validationContext = new ValidationContext(EditContext.Model);
+                var validationResults = new List<ValidationResult>();
+                System.ComponentModel.DataAnnotations.Validator.TryValidateObject(EditContext.Model, validationContext, validationResults, true);
+
+                foreach (var result in validationResults)
+                {
+                    foreach (var memberName in result.MemberNames)
+                    {
+                        messages.Add(EditContext.Field(memberName), result.ErrorMessage!);
+                    }
+                }
+            };
+        }
+    }
+}

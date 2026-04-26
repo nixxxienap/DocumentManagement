@@ -1,0 +1,70 @@
+﻿@page "/documents/my-documents"
+@inject IDocumentService DocumentService
+
+<MudPaper Class="pa-4" Elevation="2">
+    <MudText Typo="Typo.h4" Class="mb-4">My Documents</MudText>
+    
+    <MudTable Items="documents" Hover="true" Elevation="0" Filter="new Func<Document, bool>(FilterDocuments)">
+        <ToolBarContent>
+            <MudTextField T="string" Placeholder="Search" Variant="Variant.Outlined" @bind-Value="searchString" 
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="mt-3" />
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh>Title</MudTh>
+            <MudTh>Type</MudTh>
+            <MudTh>Date</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Title">@context.Title</MudTd>
+            <MudTd DataLabel="Type">
+                <MudChip T="string" Color="Color.Secondary" Label="true">@context.DocumentType?.Name</MudChip>
+            </MudTd>
+            <MudTd DataLabel="Date">@context.CreatedAt.ToString("MM/dd/yyyy")</MudTd>
+            <MudTd DataLabel="Actions">
+                <MudIconButton Icon="@Icons.Material.Filled.Download" Color="Color.Primary" Size="Size.Small" 
+                               OnClick="() => DownloadDocument(context)" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" 
+                               OnClick="() => DeleteDocument(context.Id)" />
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4">No documents found</MudText>
+        </NoRecordsContent>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private List<Document> documents = new();
+    private string? searchString;
+    private const int CurrentUserId = 1; // TODO: Replace with actual user ID from authentication
+    
+    private bool FilterDocuments(Document document)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        
+        return document.Title.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+               (document.Description?.Contains(searchString, StringComparison.OrdinalIgnoreCase) ?? false);
+    }
+    
+    private async Task DeleteDocument(int id)
+    {
+        await DocumentService.DeleteDocumentAsync(id);
+        documents = (await DocumentService.GetUserDocumentsAsync(CurrentUserId)).ToList();
+    }
+    
+    private async Task DownloadDocument(Document document)
+    {
+        var fileBytes = await DocumentService.DownloadFileAsync(document.FilePath);
+        // TODO: Implement file download logic (e.g., using JS interop)
+    }
+    
+    protected override async Task OnInitializedAsync()
+    {
+        documents = (await DocumentService.GetUserDocumentsAsync(CurrentUserId)).ToList();
+    }
+}

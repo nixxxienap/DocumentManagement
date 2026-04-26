@@ -1,0 +1,55 @@
+﻿@page "/users/my-profile"
+@using DocumentManagement.Components.Pages.Categories
+@inject IUserService UserService
+
+<MudPaper Class="pa-4" Elevation="2" MaxWidth="800">
+    <MudText Typo="Typo.h4" Class="mb-4">My Profile</MudText>
+    
+    <EditForm Model="user" OnValidSubmit="HandleValidSubmit">
+        <ObjectGraphDataAnnotationsValidator />
+        
+        <div class="d-flex justify-center mb-4">
+            <MudAvatar Size="Size.Large" Color="Color.Primary">
+                <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Large" />
+            </MudAvatar>
+        </div>
+        
+        <MudTextField T="string" Label="Username" @bind-Value="user.Username" Variant="Variant.Outlined" 
+                      Disabled="true" Class="mb-3" />
+        
+        <MudTextField T="string" Label="Email" @bind-Value="user.Email" Variant="Variant.Outlined" 
+                      For="(() => user.Email)" Immediate="true" Class="mb-3" />
+        
+        <MudTextField T="string" Label="First Name" @bind-Value="user.FirstName" Variant="Variant.Outlined" 
+                      Class="mb-3" />
+        
+        <MudTextField T="string" Label="Last Name" @bind-Value="user.LastName" Variant="Variant.Outlined" 
+                      Class="mb-3" />
+        
+        <MudButton type="submit" Variant="Variant.Filled" Color="Color.Primary" Class="mt-4">
+            Update Profile
+        </MudButton>
+    </EditForm>
+</MudPaper>
+
+@code {
+    private User user = new();
+    private const int CurrentUserId = 1; // TODO: Replace with actual user ID from authentication
+    
+    protected override async Task OnInitializedAsync()
+    {
+        user = await UserService.GetUserByIdAsync(CurrentUserId) ?? new User();
+    }
+    
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            await UserService.UpdateUserAsync(user);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+}

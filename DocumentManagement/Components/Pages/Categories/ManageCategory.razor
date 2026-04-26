@@ -1,0 +1,75 @@
+﻿@page "/categories"
+@inject ICategoryService CategoryService
+
+<MudPaper Class="pa-4" Elevation="2">
+    <div class="d-flex justify-space-between align-center mb-4">
+        <MudText Typo="Typo.h4">Categories</MudText>
+        <MudButton Href="/categories/create" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
+            Create Category
+        </MudButton>
+    </div>
+    
+    <MudTable Items="categories" Hover="true" Elevation="0" Filter="new Func<Category, bool>(FilterCategories)">
+        <ToolBarContent>
+            <MudTextField T="string" Placeholder="Search" Variant="Variant.Outlined" @bind-Value="searchString" 
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="mt-3" />
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>Description</MudTh>
+            <MudTh>Parent</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Name">
+                <MudChip T="string" Color="Color.Primary" Label="true">@context.Name</MudChip>
+            </MudTd>
+            <MudTd DataLabel="Description">@context.Description</MudTd>
+            <MudTd DataLabel="Parent">@context.ParentCategory?.Name ?? "None"</MudTd>
+            <MudTd DataLabel="Actions">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small" 
+                               Href="@($"/categories/edit/{context.Id}")" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" 
+                               OnClick="() => DeleteCategory(context.Id)" />
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4">No categories found</MudText>
+        </NoRecordsContent>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private List<Category> categories = new();
+    private string? searchString;
+    
+    private bool FilterCategories(Category category)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        
+        return category.Name.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+               (category.Description?.Contains(searchString, StringComparison.OrdinalIgnoreCase) ?? false);
+    }
+    
+    private async Task DeleteCategory(int id)
+    {
+        try
+        {
+            await CategoryService.DeleteCategoryAsync(id);
+            categories = (await CategoryService.GetAllCategoriesAsync()).ToList();
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+    
+    protected override async Task OnInitializedAsync()
+    {
+        categories = (await CategoryService.GetAllCategoriesAsync()).ToList();
+    }
+}

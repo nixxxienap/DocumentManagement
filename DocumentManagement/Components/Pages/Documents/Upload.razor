@@ -1,0 +1,92 @@
+﻿@page "/documents/upload"
+@inject IDocumentService DocumentService
+@inject IDocumentTypeService DocumentTypeService
+@inject ICategoryService CategoryService
+@inject NavigationManager Navigation
+
+<MudPaper Class="pa-4" Elevation="2" MaxWidth="800">
+    <MudText Typo="Typo.h4" Class="mb-4">Upload Document</MudText>
+    
+    <EditForm Model="document" OnValidSubmit="HandleValidSubmit">
+        <MudForm>
+        
+        <MudTextField T="string" Label="Title" @bind-Value="document.Title" Variant="Variant.Outlined" 
+                      Immediate="true" Class="mb-3" />
+        
+        <MudTextField T="string" Label="Description" @bind-Value="document.Description" Variant="Variant.Outlined" 
+                      multiline="true" Rows="3" Class="mb-3" />
+        
+        <MudSelect T="int" Label="Document Type" @bind-Value="document.DocumentTypeId" Variant="Variant.Outlined" 
+                   Class="mb-3">
+            @if (documentTypes != null)
+            {
+                @foreach (var type in documentTypes)
+                {
+                    <MudSelectItem T="int" Value="@type.Id">@type.Name</MudSelectItem>
+                }
+            }
+        </MudSelect>
+        
+        <MudFileUpload T="IBrowserFile" Label="Select File" Accept=".pdf,.doc,.docx,.txt" 
+                      OnChange="HandleFileUpload" Class="mb-3" />
+        
+        @if (selectedFile != null)
+        {
+            <MudText Class="mb-3">Selected: @selectedFile.Name (@FormatFileSize(selectedFile.Size))</MudText>
+        }
+        
+        <MudButton type="submit" Variant="Variant.Filled" Color="Color.Primary" Class="mt-4" Disabled="selectedFile == null">
+            Upload Document
+        </MudButton>
+        
+        <MudButton Href="/documents" Variant="Variant.Text" Color="Color.Secondary" Class="mt-4 ml-2">
+            Cancel
+        </MudButton>
+        </MudForm>
+    </EditForm>
+</MudPaper>
+
+@code {
+    private Document document = new();
+    private IBrowserFile? selectedFile;
+    private List<DocumentType>? documentTypes;
+    private const int CurrentUserId = 1; // TODO: Replace with actual user ID from authentication
+    
+    private void HandleFileUpload(IBrowserFile file)
+    {
+        selectedFile = file;
+    }
+    
+    private string FormatFileSize(long bytes)
+    {
+        string[] sizes = { "B", "KB", "MB", "GB" };
+        int order = 0;
+        double size = bytes;
+        while (size >= 1024 && order < sizes.Length - 1)
+        {
+            order++;
+            size /= 1024;
+        }
+        return $"{size:0.##} {sizes[order]}";
+    }
+    
+    private async Task HandleValidSubmit()
+    {
+        if (selectedFile != null)
+        {
+            document.FileName = selectedFile.Name;
+            document.FileSize = selectedFile.Size;
+            document.ContentType = selectedFile.ContentType;
+            document.CreatedByUserId = CurrentUserId;
+            
+            var filePath = await DocumentService.UploadFileAsync(selectedFile);
+            await DocumentService.CreateDocumentAsync(document, filePath);
+            Navigation.NavigateTo("/documents");
+        }
+    }
+    
+    protected override async Task OnInitializedAsync()
+    {
+        documentTypes = (await DocumentTypeService.GetAllDocumentTypesAsync()).ToList();
+    }
+}

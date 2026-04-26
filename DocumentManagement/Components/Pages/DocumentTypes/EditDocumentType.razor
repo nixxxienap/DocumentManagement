@@ -1,0 +1,57 @@
+@page "/document-types/edit/{id:int}"
+@inject IDocumentTypeService DocumentTypeService
+@inject NavigationManager Navigation
+
+<MudPaper Class="pa-4" Elevation="2" MaxWidth="800">
+    <MudText Typo="Typo.h4" Class="mb-4">Edit Document Type</MudText>
+    
+    <EditForm Model="documentType" OnValidSubmit="HandleValidSubmit">
+        <MudForm>
+        
+        <MudTextField T="string" Label="Name" @bind-Value="documentType.Name" Variant="Variant.Outlined" 
+                      For="(() => documentType.Name)" Immediate="true" Class="mb-3" />
+        
+        <MudTextField T="string" Label="Description" @bind-Value="documentType.Description" Variant="Variant.Outlined" 
+                      multiline="true" Rows="3" Class="mb-3" />
+        
+        <MudTextField T="string" Label="Icon" @bind-Value="documentType.Icon" Variant="Variant.Outlined" 
+                      Placeholder="e.g., Description" Class="mb-3" />
+        
+        <MudTextField T="string" Label="Color" @bind-Value="documentType.Color" Variant="Variant.Outlined" 
+                      Placeholder="e.g., #1976D2" Class="mb-3" />
+        
+        <MudButton type="submit" Variant="Variant.Filled" Color="Color.Primary" Class="mt-4">
+            Update Document Type
+        </MudButton>
+        
+        <MudButton Href="/document-types" Variant="Variant.Text" Color="Color.Secondary" Class="mt-4 ml-2">
+            Cancel
+        </MudButton>
+        </MudForm>
+    </EditForm>
+</MudPaper>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    
+    private DocumentType documentType = new();
+    
+    protected override async Task OnInitializedAsync()
+    {
+        documentType = await DocumentTypeService.GetDocumentTypeByIdAsync(Id) ?? new DocumentType();
+    }
+    
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            await DocumentTypeService.UpdateDocumentTypeAsync(documentType);
+            Navigation.NavigateTo("/document-types");
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+}
